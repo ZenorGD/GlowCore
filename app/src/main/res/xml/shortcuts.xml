@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut
+        android:shortcutId="pair"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_pair"
+        android:shortcutLongLabel="@string/sc_pair_long"
+        android:shortcutShortLabel="@string/sc_pair_short">
+        <intent
+            android:action="com.tommyapps.glowcore.PAIR"
+            android:targetClass="com.tommyapps.glowcore.MainActivity"
+            android:targetPackage="com.tommyapps.glowcore" />
+    </shortcut>
+    <shortcut
+        android:shortcutId="feedback"
+        android:enabled="true"
+        android:icon="@drawable/ic_sc_feedback"
+        android:shortcutLongLabel="@string/sc_feedback_long"
+        android:shortcutShortLabel="@string/sc_feedback_short">
+        <intent
+            android:action="com.tommyapps.glowcore.FEEDBACK"
+            android:targetClass="com.tommyapps.glowcore.MainActivity"
+            android:targetPackage="com.tommyapps.glowcore" />
+    </shortcut>
+</shortcuts>

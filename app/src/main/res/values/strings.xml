@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlowCore</string>
+    <string name="widget_desc">Turn a light on or off from your home screen.</string>
+    <string name="sc_feedback_short">Feedback</string>
+    <string name="sc_feedback_long">Send feedback</string>
+    <string name="sc_pair_short">Pair device</string>
+    <string name="sc_pair_long">Pair a new device</string>
+</resources>

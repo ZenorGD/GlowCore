@@ -1,0 +1,17 @@
+GlowCore controls Bluetooth LED strips and bulbs from your phone, with a dark liquid-glass design.
+
+It works with ELK-BLEDOM, BLEDDM and Lotus Lantern style controllers. You can pick which light to control each time you open the app, or try everything in demo mode without a light.
+
+<b>Features</b>
+<ul>
+<li>Colour wheel, warm/cool white, RGB sliders, favourites and colour from a photo (system Eyedropper on Android 17)</li>
+<li>Scenes, built-in controller patterns (Jump, Fade, Flash) and smooth app-driven animations</li>
+<li>Music sync using the microphone, processed on your phone and never recorded</li>
+<li>Sleep timer and schedules that run in the background</li>
+<li>Home-screen widget and launcher shortcuts</li>
+<li>Several lights at once, rename lights, haptic feedback and shake to switch on or off</li>
+<li>Solid or immersive background</li>
+</ul>
+
+<b>Good to know</b>
+Many LED controllers cannot report their live state, so changes made with the remote may not show up in the app. GlowCore has no ads, no tracking and does not use the internet.
