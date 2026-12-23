@@ -44,7 +44,8 @@ import java.util.List;
 import java.util.Set;
 
 public class MainActivity extends Activity {
-    static final String FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSf7xNfxPlh6iN4Wuu8zQzOft6-TnpuMsgcXmSb9hG0IZmWsCQ/viewform?usp=publish-editor";
+    static final String FEEDBACK_URL = "https://docs.google.com/forms/d/e/1FAIpQLSek2T4D1NSp7q77EzwV6RAs8bDVqryGvDw9LV4-wlYMYL09pQ/viewform?usp=publish-editor";
+    static final String GITHUB_URL = "https://github.com/ZenorGD/GlowCore";
     static final String ACT_FEEDBACK = "com.tommyapps.glowcore.FEEDBACK", ACT_PAIR = "com.tommyapps.glowcore.PAIR";
 
     Lights L;
@@ -113,7 +114,7 @@ public class MainActivity extends Activity {
         L.onConnectFail = new Runnable() { @Override public void run() { kickToChooser(); } };
 
         if (!L.sp.getBoolean("setup", false)) showSetup();
-        else { showMain(); afterMain(ACT_PAIR.equals(getIntent().getAction())); }
+        else { showMain(); afterMain(ACT_PAIR.equals(getIntent().getAction())); maybeShowChangelog(); }
         Sched.scheduleAll(this);
     }
 
@@ -136,6 +137,7 @@ public class MainActivity extends Activity {
             if (c != null) c.run();
         }
         applyShake();
+        if (pages != null && cur >= 0) pages[cur].refresh();
     }
 
     @Override protected void onPause() {
@@ -171,7 +173,12 @@ public class MainActivity extends Activity {
         main.removeAllViews();
         header = null; nav = null; pages = null; cur = -1;
         setup = new SetupFlow(this, new Runnable() {
-            @Override public void run() { setup = null; showMain(); afterMain(false); }
+            @Override public void run() {
+                setup = null;
+                L.sp.edit().putInt("lastVer", versionCode()).apply();
+                showMain();
+                afterMain(false);
+            }
         });
         main.addView(setup.view(), new FrameLayout.LayoutParams(-1, -1));
         applyInsets();
@@ -188,6 +195,39 @@ public class MainActivity extends Activity {
         else if (L.askOnLaunch) showChooser();
         else if (hasBt()) L.connectSelected();
     }
+    /** After an update: show what's new once (unless the user ticked Don't show again). */
+    void maybeShowChangelog() {
+        int cur = versionCode();
+        if (L.sp.getInt("lastVer", 0) == cur) return;
+        L.sp.edit().putInt("lastVer", cur).apply();
+        if (L.sp.getBoolean("hideLog", false)) return;
+        root.postDelayed(new Runnable() { @Override public void run() { showChangelog(); } }, 900);
+    }
+
+    void showChangelog() {
+        Changelog.Entry e = Changelog.ENTRIES[0];
+        GlassLayout s = new GlassLayout(this, 34);
+        s.setPadding(Ui.dp(22), Ui.dp(22), Ui.dp(22), Ui.dp(20));
+        s.addView(Ui.text(this, "🎉", 34, Ui.TEXT, false), Ui.lp(-2, -2, 0, 0, 0, 6));
+        s.addView(Ui.text(this, "What's new in " + e.name, 22, Ui.TEXT, true), Ui.lp(-2, -2, 0, 0, 0, 2));
+        s.addView(Ui.text(this, e.title, 14, Ui.SUB, false), Ui.lp(-2, -2, 0, 0, 0, 16));
+        s.addView(Changelog.items(this, e), Ui.wm(0, 4));
+        s.addView(Changelog.checkRow(this), Ui.wm(4, 16));
+        LinearLayout r = Ui.row(this);
+        GlassButton full = new GlassButton(this, "Full changelog");
+        full.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { popOverlay(); openPage("What's new", new ChangelogPage(MainActivity.this)); }
+        });
+        r.addView(full, Ui.lp(-2, -2, 0, 0, 8, 0));
+        r.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
+        GlassButton ok = new GlassButton(this, "Got it");
+        ok.active(true, Ui.ACCENT);
+        ok.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { popOverlay(); } });
+        r.addView(ok, Ui.lp(-2, -2));
+        s.addView(r, Ui.wm(0, 0));
+        pushSheet(s);
+    }
+
     void showChooser() { openPage("Choose a light", new ChooserPage(this)); }
 
     void showMain() {

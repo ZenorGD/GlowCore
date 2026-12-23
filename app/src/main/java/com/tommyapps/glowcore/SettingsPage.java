@@ -86,6 +86,12 @@ final class SettingsPage extends Page {
 
         GlassLayout help = card();
         help.setPadding(Ui.dp(6), Ui.dp(6), Ui.dp(6), Ui.dp(6));
+        help.addView(linkRowIcon(R.drawable.ic_github, "View on GitHub", "github.com/ZenorGD/GlowCore", new Runnable() {
+            @Override public void run() { a.openUrl(MainActivity.GITHUB_URL); }
+        }));
+        help.addView(linkRow("🆕", "What's new", "Read the changelog", new Runnable() {
+            @Override public void run() { a.openPage("What's new", new ChangelogPage(a)); }
+        }));
         help.addView(linkRow("💬", "Send feedback", "Tell Tommy Apps what to improve", new Runnable() {
             @Override public void run() { a.openUrl(MainActivity.FEEDBACK_URL); }
         }));
@@ -118,6 +124,22 @@ final class SettingsPage extends Page {
         LinearLayout r = Ui.row(a);
         r.setPadding(Ui.dp(14), Ui.dp(14), Ui.dp(14), Ui.dp(14));
         r.addView(Ui.text(a, emoji, 22, Ui.TEXT, false), Ui.lp(Ui.dp(38), -2));
+        LinearLayout tx = Ui.col(a);
+        tx.addView(Ui.text(a, title, 15, Ui.TEXT, true), Ui.lp(-2, -2));
+        tx.addView(Ui.text(a, desc, 12.5f, Ui.SUB, false), Ui.lp(-2, -2, 0, 2, 0, 0));
+        r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1f));
+        r.addView(Ui.text(a, "›", 22, Ui.SUB, false), Ui.lp(-2, -2));
+        r.setClickable(true);
+        r.setOnClickListener(new View.OnClickListener() { @Override public void onClick(View v) { Hap.click(); click.run(); } });
+        return r;
+    }
+
+    View linkRowIcon(int res, String title, String desc, final Runnable click) {
+        LinearLayout r = Ui.row(a);
+        r.setPadding(Ui.dp(14), Ui.dp(14), Ui.dp(14), Ui.dp(14));
+        android.widget.ImageView iv = new android.widget.ImageView(a);
+        iv.setImageResource(res);
+        r.addView(iv, Ui.lp(Ui.dp(24), Ui.dp(24), 0, 0, 14, 0));
         LinearLayout tx = Ui.col(a);
         tx.addView(Ui.text(a, title, 15, Ui.TEXT, true), Ui.lp(-2, -2));
         tx.addView(Ui.text(a, desc, 12.5f, Ui.SUB, false), Ui.lp(-2, -2, 0, 2, 0, 0));

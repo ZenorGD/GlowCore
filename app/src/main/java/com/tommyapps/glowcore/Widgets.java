@@ -556,3 +556,46 @@ class FullText extends TextView {
         }
     }
 }
+
+
+/** Rounded checkbox with a tick. */
+class GlassCheck extends View {
+    boolean on;
+    Runnable change;
+    final Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
+    final RectF rf = new RectF();
+    GlassCheck(Context c, boolean o) {
+        super(c);
+        on = o;
+        setClickable(true);
+        setOnClickListener(new OnClickListener() { @Override public void onClick(View v) { toggle(); } });
+    }
+    void toggle() {
+        on = !on;
+        Hap.click();
+        invalidate();
+        if (change != null) change.run();
+    }
+    @Override protected void onMeasure(int w, int h) { setMeasuredDimension(Ui.dp(28), Ui.dp(28)); }
+    @Override protected void onDraw(Canvas c) {
+        float s = Ui.dp(24), l = (getWidth() - s) / 2f, t = (getHeight() - s) / 2f;
+        rf.set(l, t, l + s, t + s);
+        float r = Ui.dp(8);
+        p.setStyle(on ? Paint.Style.FILL : Paint.Style.STROKE);
+        p.setStrokeWidth(Ui.dp(2));
+        p.setColor(on ? Ui.ACCENT : 0xCCFFFFFF);
+        c.drawRoundRect(rf, r, r, p);
+        if (on) {
+            p.setStyle(Paint.Style.STROKE);
+            p.setStrokeWidth(Ui.dp(2.6f));
+            p.setStrokeCap(Paint.Cap.ROUND);
+            p.setStrokeJoin(Paint.Join.ROUND);
+            p.setColor(0xFFFFFFFF);
+            android.graphics.Path tick = new android.graphics.Path();
+            tick.moveTo(l + s * .26f, t + s * .52f);
+            tick.lineTo(l + s * .43f, t + s * .69f);
+            tick.lineTo(l + s * .76f, t + s * .33f);
+            c.drawPath(tick, p);
+        }
+    }
+}

@@ -1,0 +1,1 @@
+Timer reliability fixes, a What's new screen, GitHub link and a new feedback form.

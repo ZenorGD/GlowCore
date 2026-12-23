@@ -27,6 +27,7 @@ final class BleLink extends BluetoothGattCallback {
     static Err errCb;
     static final int E_WRITE = 1, E_LOST = 2, E_UNSUPPORTED = 3, E_CONNECT = 4;
     boolean unsupported;
+    int connectMs = 14000;
     interface Rx { void on(BleLink l, byte[] d); }
     static Rx rxCb;
     static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
@@ -83,7 +84,7 @@ final class BleLink extends BluetoothGattCallback {
         state = CONNECTING;
         fire();
         h.removeCallbacks(connTimeout);
-        h.postDelayed(connTimeout, 14000);
+        h.postDelayed(connTimeout, connectMs);
         reports = false;
         lastHex = "";
         try {

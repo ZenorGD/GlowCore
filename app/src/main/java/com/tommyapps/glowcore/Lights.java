@@ -545,6 +545,7 @@ final class Lights {
     /** only: null = lights used by schedules, "*" = all saved lights, otherwise one light's address. */
     void headless(final Context c, final boolean on, final int col, final float br, String only, final Runnable done) {
         final List<BleLink> temps = new ArrayList<BleLink>();
+        final List<BleLink> restore = new ArrayList<BleLink>();
         final int[] pending = {0};
         final boolean[] fin = {false};
         final boolean[] sent = {false};
@@ -557,6 +558,7 @@ final class Lights {
                 if (fin[0]) return;
                 fin[0] = true;
                 for (BleLink t : temps) t.disconnect();
+                for (BleLink r : restore) r.connect();
                 lastOk = targets.isEmpty() || sent[0];
                 if (lastOk) {
                     power = on;
@@ -569,30 +571,45 @@ final class Lights {
             }
         };
         if (targets.isEmpty()) { finish.run(); return; }
-        h.postDelayed(finish, 9000);
+        final Runnable dec = new Runnable() { @Override public void run() { if (--pending[0] <= 0) finish.run(); } };
+        h.postDelayed(finish, 9500);
         for (Dev d : targets) {
             BleLink ex = links.get(d.addr);
             if (ex != null && ex.state == BleLink.READY) { writeState(ex, on, col, br); sent[0] = true; continue; }
+            if (ex != null && ex.want) { restore.add(ex); ex.disconnect(); }   // free the radio for a clean attempt
             final BleLink tl = new BleLink(c, d);
+            tl.connectMs = 4000;
             temps.add(tl);
             pending[0]++;
             tl.listener = new BleLink.L() {
                 boolean once;
-                @Override public void changed(BleLink x) {
-                    if (x.state == BleLink.READY && !once) {
+                int tries;
+                @Override public void changed(final BleLink x) {
+                    if (once || fin[0]) return;
+                    if (x.state == BleLink.READY) {
                         once = true;
                         sent[0] = true;
                         writeState(x, on, col, br);
-                        h.postDelayed(new Runnable() { @Override public void run() { if (--pending[0] <= 0) finish.run(); } }, 700);
+                        h.postDelayed(dec, 1200);
+                    } else if (x.state == BleLink.OFF) {
+                        if (tries < 1) {
+                            tries++;
+                            h.postDelayed(new Runnable() { @Override public void run() { if (!once && !fin[0]) x.connect(); } }, 500);
+                        } else { once = true; h.post(dec); }
                     }
                 }
             };
             tl.connect();
         }
-        if (pending[0] == 0) h.postDelayed(finish, 800);
+        if (pending[0] == 0) h.postDelayed(finish, 1200);
     }
-    void writeState(BleLink l, boolean on, int col, float br) {
-        if (!on) { to(l, "p", K_OFF, 0, 0, 0); return; }
+    void writeState(final BleLink l, boolean on, int col, float br) {
+        if (!on) {
+            l.clear();
+            to(l, "p", K_OFF, 0, 0, 0);
+            h.postDelayed(new Runnable() { @Override public void run() { to(l, "p", K_OFF, 0, 0, 0); } }, 450);
+            return;
+        }
         int c = Ui.scale(col, br);
         to(l, "p", K_ON, 0, 0, 0);
         to(l, "c", K_COLOR, Color.red(c), Color.green(c), Color.blue(c));

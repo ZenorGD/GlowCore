@@ -11,6 +11,8 @@ import java.util.List;
 
 final class TimersPage extends Page {
     LinearLayout sleepBox, listBox;
+    GlassLayout warn;
+    View warnAlarm, warnBg;
     TextView sleepState;
     long lastSleep = -1;
     String sig = "";
@@ -19,6 +21,17 @@ final class TimersPage extends Page {
 
     @Override View build() {
         LinearLayout c = content();
+        warn = new GlassLayout(a, 28);
+        warn.setTint(0xFFFFA23A);
+        warn.addView(Ui.text(a, "⚠️ Timers might run late", 16, Ui.TEXT, true), Ui.wm(0, 4));
+        warn.addView(Ui.text(a, "For timers to switch your lights at the exact time, Android needs these allowed:", 13, 0xFFE6E8F5, false), Ui.wm(0, 10));
+        LinearLayout wr = Ui.row(a);
+        warnAlarm = chip("⏰ Allow alarms", false, new View.OnClickListener() { @Override public void onClick(View v) { a.requestAlarm(); } });
+        warnBg = chip("🔋 Allow background", false, new View.OnClickListener() { @Override public void onClick(View v) { a.requestBg(); } });
+        wr.addView(warnAlarm, Ui.lp(-2, -2, 0, 0, 8, 0));
+        wr.addView(warnBg, Ui.lp(-2, -2));
+        warn.addView(Ui.hscroll(a, wr), Ui.wm(0, 0));
+        c.addView(warn, full(4, 12));
         GlassLayout sc = new GlassLayout(a, 32);
         LinearLayout hr = Ui.row(a);
         hr.addView(Ui.text(a, "🌙", 24, Ui.TEXT, false), Ui.lp(-2, -2, 0, 0, 12, 0));
@@ -66,6 +79,10 @@ final class TimersPage extends Page {
 
     @Override void refresh() {
         if (listBox == null) return;
+        boolean needAlarm = !a.hasAlarm(), needBg = !a.hasBg();
+        warn.setVisibility(needAlarm || needBg ? View.VISIBLE : View.GONE);
+        warnAlarm.setVisibility(needAlarm ? View.VISIBLE : View.GONE);
+        warnBg.setVisibility(needBg ? View.VISIBLE : View.GONE);
         boolean active = L.sleepAt > System.currentTimeMillis();
         if (active) {
             Calendar c = Calendar.getInstance();
@@ -77,7 +94,7 @@ final class TimersPage extends Page {
 
         List<Sched.Item> items = Sched.list(a);
         StringBuilder sb = new StringBuilder();
-        for (Sched.Item i : items) sb.append(i.json().toString());
+        for (Sched.Item i : items) sb.append(i.json().toString()).append(L.sp.getString("lr" + i.id, ""));
         if (sb.toString().equals(sig)) return;
         sig = sb.toString();
         listBox.removeAllViews();
@@ -97,6 +114,8 @@ final class TimersPage extends Page {
             LinearLayout tx = Ui.col(a);
             tx.addView(Ui.text(a, Sched.time(it.h, it.m), 30, it.en ? Ui.TEXT : Ui.SUB, true), Ui.lp(-2, -2));
             tx.addView(Ui.text(a, Sched.days(it.days) + "  ·  " + (it.on ? "Turn on " + Math.round(it.bright * 100) + "%" : "Turn off"), 12.5f, Ui.SUB, false), Ui.lp(-2, -2, 0, 4, 0, 0));
+            String lr = L.sp.getString("lr" + it.id, "");
+            if (lr.length() > 0) tx.addView(Ui.text(a, lr, 11.5f, lr.endsWith("✓") ? 0xFF7BE3A5 : 0xFFFF9A9A, false), Ui.lp(-2, -2, 0, 3, 0, 0));
             r.addView(tx, new LinearLayout.LayoutParams(0, -2, 1f));
             if (it.on) {
                 View dot = new Swatch(a, it.color);
